@@ -6,8 +6,8 @@ import { DEFAULTS, type State, type Visitor } from '../shared/types.ts';
 
 const T = 1_000_000;
 async function session(over: { password?: string; unique?: boolean; hostPlays?: boolean } = {}) {
-  const s = new Session({ slug: 'cute-squirrel', words: ['cute', 'squirrel'] }, {
-    t: 'create', name: 'Friday trivia', password: '', lang: 'en',
+  const s = new Session({ slug: 'cute-squirrel', url: 'http://x/cute-squirrel', words: ['cute', 'squirrel'] }, {
+    t: 'create', name: 'Friday trivia', password: over.password ?? '', lang: 'en',
     look: { palette: 'Neon', unique: !!over.unique }, settings: { ...DEFAULTS, hostPlays: !!over.hostPlays },
   });
   if (over.password) await s.setPassword(over.password);
@@ -95,6 +95,11 @@ test('five wrong passwords block that device for a minute, not the friends on th
   assert.equal((await enter(s, 'pizza', first.token)).ok, false);
   assert.equal((await enter(s, 'pizza')).ok, true);
   assert.equal((await enter(s, 'pizza', first.token, '1.1.1.1', T + 60_000)).ok, true);
+});
+test('nobody gets in while the password is still being prepared', async () => {
+  const s = new Session({ slug: 'a-b', url: '', words: [] }, { t: 'create', name: 'x', password: 'pizza', lang: 'en', look: { palette: 'Neon', unique: false }, settings: DEFAULTS });
+  assert.equal((await enter(s)).ok, false);
+  assert.equal((await enter(s, 'pizza')).ok, false);
 });
 test('an address that keeps guessing with new devices is blocked too', async () => {
   const s = await session({ password: 'pizza' });

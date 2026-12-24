@@ -49,7 +49,7 @@ export type ClientMsg =
   | { t: 'door'; open: boolean }
   | { t: 'leave' } | { t: 'close' } | { t: 'ping' };
 
-export type SessionInfo = { slug: string; words: string[]; name: string; lang: Lang; look: Look; doorOpen: boolean; locked: boolean };
+export type SessionInfo = { slug: string; url: string; words: string[]; name: string; lang: Lang; look: Look; doorOpen: boolean; locked: boolean };
 export type PlayerView = {
   id: string; name: string; color: number | null; version: number;
   plays: boolean; online: boolean; team: number | null; side: string; score: number;

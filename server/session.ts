@@ -20,17 +20,17 @@ export class Session {
   readonly game: Game;
   doorOpen = true;
   seq = 0;
-  readonly slug: string;
-  readonly words: string[];
-  readonly #setup: Extract<ClientMsg, { t: 'create' }>;
+  readonly #name: { slug: string; url: string; words: string[] };
+  readonly #setup: Omit<Extract<ClientMsg, { t: 'create' }>, 'password'>;
+  readonly #locked: boolean;
   #password: { salt: Buffer; hash: Buffer } | null = null;
   #people = new Map<string, Person>(); // by token
   #guests = new Map<string, Guest>(); // by token: devices choosing a name
   #addresses = new Map<string, Tries>();
   #lastId = 0;
 
-  constructor(name: { slug: string; words: string[] }, setup: Extract<ClientMsg, { t: 'create' }>) {
-    this.slug = name.slug; this.words = name.words; this.#setup = setup;
+  constructor(name: { slug: string; url: string; words: string[] }, { password, ...setup }: Extract<ClientMsg, { t: 'create' }>) {
+    this.#name = name; this.#setup = setup; this.#locked = !!password; // the password itself is only kept as a hash
     this.game = newGame(this.#add(this.hostToken, '', null, 0).id, setup.settings);
   }
   async setPassword(password: string) {
@@ -45,7 +45,7 @@ export class Session {
     if (!token || !this.#guests.has(token)) {
       token = secret();
       if (this.#guests.size >= MAX_VISITORS) this.#guests.delete(this.#guests.keys().next().value!);
-      this.#guests.set(token, { version: this.#freeVersion(true), passed: !this.#password, tries: { count: 0, until: 0 } });
+      this.#guests.set(token, { version: this.#freeVersion(true), passed: !this.#locked, tries: { count: 0, until: 0 } });
     }
     const guest = this.#guests.get(token)!;
     if (guest.passed) return { token, ok: true };
@@ -54,10 +54,10 @@ export class Session {
     if (now >= tries.until) Object.assign(tries, { count: 0, until: now + WAIT_MS });
     this.#addresses.set(address, tries);
     const waitMs = () => Math.max(guest.tries.until - now, tries.count >= ADDRESS_TRIES ? tries.until - now : 0, 0);
-    if (waitMs() || !password) return { token, ok: false, wrong: false, waitMs: waitMs() };
+    if (waitMs() || !password || !this.#password) return { token, ok: false, wrong: false, waitMs: waitMs() };
     // counted before the slow check, so many guesses sent at once cannot slip through
     tries.count++; guest.tries.count++;
-    const { salt, hash: right } = this.#password!;
+    const { salt, hash: right } = this.#password;
     if (timingSafeEqual(await hash(password, salt, 32), right)) {
       tries.count--; guest.passed = true;
       return { token, ok: true };
@@ -152,7 +152,7 @@ export class Session {
   // --- what each device sees
   #info(): SessionInfo {
     const { name, lang, look } = this.#setup;
-    return { slug: this.slug, words: this.words, name, lang, look, doorOpen: this.doorOpen, locked: !!this.#password };
+    return { ...this.#name, name, lang, look, doorOpen: this.doorOpen, locked: this.#locked };
   }
   snapshotFor(token: string, now: number): State | Visitor | null {
     const { game: g, seq } = this, session = this.#info(), you = this.#people.get(token);
