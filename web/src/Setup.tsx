@@ -63,7 +63,7 @@ function MakeTeams({ s }: { s: State }) {
     <h2>{t('howTeams')}</h2>
     {chosen ? <>
       <p class="dim">{t('chooseCaptains')}</p>
-      <div class="chips">{people.map(p => { const on = chosen.includes(p.id); return <button class="chip" aria-pressed={on} key={p.id} onClick={() => setCaptains(on ? chosen.filter(id => id !== p.id) : [...chosen, p.id].slice(0, 8))}><Dot color={colorOf(p, s.session)} />{nameOf(p)}</button>; })}</div>
+      <div class="chips">{people.map(p => { const on = chosen.includes(p.id); return <button class="chip" aria-pressed={on} key={p.id} onClick={() => setCaptains(now => now!.includes(p.id) ? now!.filter(id => id !== p.id) : [...now!.filter(id => people.some(o => o.id === id)), p.id].slice(0, 8))}><Dot color={colorOf(p, s.session)} />{nameOf(p)}</button>; })}</div>
       <div class="row"><button class="alt" onClick={() => setCaptains(null)}>{t('cancel')}</button><button disabled={chosen.length < 2} onClick={() => { send({ t: 'draft', captains: chosen }); setCaptains(null); }}>{t('startPicking')}</button></div>
     </> : <>
       <Stepper label={t('numTeams')} value={count} min={2} max={8} onChange={setCount} />

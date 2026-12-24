@@ -45,7 +45,7 @@ function receive(m: ServerMsg) {
   } else if (m.t === 'password') { setToken(live.get().slug!, m.token); set({ view: m, waitUntil: performance.now() + m.waitMs }); }
   else if (m.t === 'bye') { const { slug } = live.get(); if (slug && m.reason !== 'replaced' && m.reason !== 'wait') setToken(slug, null); set({ bye: m.reason }); }
   else if (m.t === 'error') {
-    if (m.for === 'buzz' || m.for === 'judge') return; // someone was faster, the screen already shows it
+    if (m.for === 'buzz' || m.for === 'judge' || m.code === 'not-now') return; // too late or tapped twice, the screen already shows it
     if (m.code === 'need-referee') set({ needReferee: true });
     note(t(MESSAGES[m.code] ?? 'e_other'));
   }

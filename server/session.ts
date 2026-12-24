@@ -1,7 +1,7 @@
 // One game night: who is in it, how they prove it, and what each device gets to see.
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { act, addPlayer, canBuzz, judgeOf, leaders, newGame, removePlayer, scoreOf, sideOf, type Game } from './game.ts';
+import { act, addPlayer, canBuzz, canNext, judgeOf, leaders, newGame, removePlayer, scoreOf, sideOf, type Game } from './game.ts';
 import type { Action, ClientMsg, ErrorCode, SessionInfo, State, Visitor } from '../shared/types.ts';
 
 // the async one: the sync version would hold up everyone's buzzes while it works
@@ -173,7 +173,7 @@ export class Session {
       msLeft: g.endsAt == null ? null : Math.max(0, g.endsAt - now), msTotal: seconds && seconds * 1000,
       buzzer: g.buzzer, timeUp: g.timeUp, reopened: g.reopened, missed: g.missed, eligible: g.eligible,
       referee: g.referee, judge: judgeOf(g), winner: g.result?.player ?? null, leaders: leaders(g),
-      tiebreak: !!g.tiebreak, canUndo: !!g.undo,
+      tiebreak: !!g.tiebreak, canUndo: !!g.undo, canNext: canNext(g),
     };
   }
 }

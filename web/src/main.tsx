@@ -12,7 +12,7 @@ import { usePrefs } from './prefs.ts';
 
 const slugHere = () => slugOf(location.pathname);
 const BYE: Record<string, [Key, Key?]> = {
-  removed: ['removed'], replaced: ['replaced', 'replacedText'], ended: ['ended'], 'not-found': ['notFound', 'notFoundText'], wait: ['tooMany', 'tooManyText'],
+  removed: ['removed'], left: ['left'], replaced: ['replaced', 'replacedText'], ended: ['ended'], 'not-found': ['notFound', 'notFoundText'], wait: ['tooMany', 'tooManyText'],
 };
 
 function App() {

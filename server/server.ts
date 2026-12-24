@@ -110,7 +110,7 @@ export async function startServer({ port, publicUrl, webDir, trustProxy = false,
       case 'leave':
         if (isHost) return 'not-allowed';
         if (session.isMember(token)) session.remove(session.idOf(token)!, now);
-        bye(ws, 'removed'); break;
+        bye(ws, 'left'); break;
       case 'rename': case 'remove': case 'door': case 'close':
         if (!isHost) return 'not-allowed';
         if (m.t === 'close') { end(room); return null; }

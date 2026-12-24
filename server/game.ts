@@ -65,6 +65,9 @@ const finished = (g: Game) => !!g.tiebreak
   || g.settings.end === 'points' && Object.values(g.scores).some(s => s >= g.settings.endAt)
   || g.settings.end === 'rounds' && g.rounds >= g.settings.endAt;
 
+/** Whether the host may go straight to the next question while the result is showing. */
+export const canNext = (g: Game) => g.phase === 'result' && !finished(g) && g.settings.mode !== 'custom';
+
 // --- referee
 const needsReferee = (g: Game) =>
   g.settings.hostPlays && (!g.eligible || g.eligible.some(id => onHostSide(g, id)));

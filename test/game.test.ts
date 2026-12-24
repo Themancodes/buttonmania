@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { act, addPlayer, canBuzz, deadline, judgeOf, leaders, newGame, removePlayer, scoreOf, sideOf, tick, type Game } from '../server/game.ts';
+import { act, addPlayer, canBuzz, canNext, deadline, judgeOf, leaders, newGame, removePlayer, scoreOf, sideOf, tick, type Game } from '../server/game.ts';
 import { DEFAULTS, type Action, type Settings } from '../shared/types.ts';
 
 const T = 1_000_000;
@@ -265,6 +265,14 @@ test('the host ends the game, and playing again clears the points', () => {
   ok(g, 'host', { t: 'end' }); assert.equal(g.phase, 'over');
   ok(g, 'host', { t: 'again' });
   assert.deepEqual([g.phase, scoreOf(g, 'a'), g.question], ['lobby', 0, 0]);
+});
+
+// --- opening the next question early
+test('the next question is offered after a point, but not after the last one or when players must be picked first', () => {
+  const point = (settings: Partial<Settings>, picked?: string[]) => { const g = game(3, settings); ok(g, 'host', { t: 'open', picked }); buzz(g, 'a'); judge(g, true); return g; };
+  assert.equal(canNext(point({ endAt: 2 })), true);
+  assert.equal(canNext(point({ endAt: 1 })), false);
+  assert.equal(canNext(point({ mode: 'custom', endAt: 2 }, ['a', 'b'])), false);
 });
 
 // --- undo

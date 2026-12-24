@@ -95,6 +95,11 @@ test('someone taking a color shows up for whoever is still choosing', async () =
   ana.client.send({ t: 'profile', name: 'Ana', color: 9 });
   await d.until(m => m.t === 'visitor' && m.taken[0].color === 9);
 });
+test('someone who leaves is not told they were removed', async () => {
+  const { players: [ana] } = await night();
+  ana.client.send({ t: 'leave' });
+  await ana.until(m => m.t === 'bye' && m.reason === 'left');
+});
 test('a removed player is told and cannot come back as the same person', async () => {
   const { slug, host, players: [ana] } = await night(), token = ana.client.token!;
   const { players } = host.log.at(-1) as State;

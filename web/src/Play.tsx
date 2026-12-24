@@ -8,11 +8,12 @@ import { setPrefs, usePrefs } from './prefs.ts';
 import { Rules } from './Setup.tsx';
 
 const byId = (s: State, id: string | null) => s.players.find(p => p.id === id);
+const sideName = (s: State, p: State['players'][number]) => p.team != null ? teamName(s, p.team) : nameOf(p);
 /** One line per team or player, best first. */
 function standings(s: State) {
   const sides = new Map<string, { side: string; name: string; score: number; color: string }>();
   for (const p of s.players) if (p.plays && !sides.has(p.side))
-    sides.set(p.side, { side: p.side, name: p.team != null ? teamName(s, p.team) : nameOf(p), score: p.score, color: colorOf(p, s.session) });
+    sides.set(p.side, { side: p.side, name: sideName(s, p), score: p.score, color: colorOf(p, s.session) });
   return [...sides.values()].sort((a, b) => b.score - a.score);
 }
 
@@ -36,7 +37,7 @@ export function Play({ s }: { s: State }) {
   const middle = answering && who
     ? mine ? <Ring endsAt={endsAt} total={s.msTotal} style={vars({ '--l': '#fff' })}><Center text={t(s.reopened ? 'yourTurn' : 'first')} sub={s.timeUp ? t('timeUp') : t('answerNow')} /></Ring>
       : <Atom name={nameOf(who)} sub={t('answering')} color={colorOf(who, s.session)} />
-    : s.phase === 'result' ? <Ring full={!!s.winner} style={vars({ '--l': 'var(--c)' })}><Center text={s.winner ? '+1' : '0'} sub={s.winner ? t('pointFor', { name: nameOf(byId(s, s.winner)) }) : t('nobody')} /></Ring>
+    : s.phase === 'result' ? <Ring full={!!s.winner} style={vars({ '--l': 'var(--c)' })}><Center text={s.winner ? '+1' : '0'} sub={s.winner ? t('pointFor', { name: sideName(s, byId(s, s.winner)!) }) : t('nobody')} /></Ring>
     : me.plays ? <Ring endsAt={s.phase === 'open' ? endsAt : null} total={s.msTotal}>
         <button class={`buzz ${sent === s.openId && s.canBuzz ? 'sent' : ''}`} disabled={!s.canBuzz} onPointerDown={() => { if (buzz()) setSent(s.openId); }} onKeyDown={e => { if ((e.key === ' ' || e.key === 'Enter') && buzz()) setSent(s.openId); }}>{t(s.canBuzz ? 'buzz' : 'waitButton')}</button></Ring>
     : <Ring endsAt={s.phase === 'open' ? endsAt : null} total={s.msTotal}><div class="mid count"><span class="d"><Seconds endsAt={s.phase === 'open' ? endsAt : null} /></span></div></Ring>;
@@ -53,7 +54,7 @@ export function Play({ s }: { s: State }) {
     {custom && <><p class="dim">{t('pickPlayers')}</p><div class="chips">{players.map(p => { const on = chosen.includes(p.id); return <button class="chip" aria-pressed={on} key={p.id} onClick={() => setPicked(now => now.includes(p.id) ? now.filter(id => id !== p.id) : [...now, p.id])}><Dot color={colorOf(p, s.session)} />{nameOf(p)}</button>; })}</div></>}
     {iJudge && <div class="row"><button class="alt" onClick={() => send({ t: 'judge', openId: s.openId, correct: false })}>{t('wrong')}</button><button onClick={() => send({ t: 'judge', openId: s.openId, correct: true })}>{t('correct')}</button></div>}
     {isHost && s.phase === 'decide' && <div class="row"><button class="alt" onClick={() => send({ t: 'decide', reopen: false })}>{t('noReopen')}</button><button onClick={() => send({ t: 'decide', reopen: true })}>{t('yesReopen')}</button></div>}
-    {isHost && (s.phase === 'ready' || s.phase === 'result') && <button disabled={custom && chosen.length < 2} onClick={() => send(chosen.length ? { t: 'open', picked: chosen } : { t: 'open' })}>{t(s.phase === 'ready' ? 'open' : 'openEarly')}</button>}
+    {isHost && (s.phase === 'ready' || s.canNext) && <button disabled={custom && chosen.length < 2} onClick={() => send(custom ? { t: 'open', picked: chosen } : { t: 'open' })}>{t(s.phase === 'ready' ? 'open' : 'openEarly')}</button>}
     {isHost && <div class="row tools">
       {['open', 'answering', 'decide'].includes(s.phase) && <button class="link" onClick={() => send({ t: 'skip' })}>{t('skip')}</button>}
       {s.canUndo && !answering && <button class="link" onClick={() => send({ t: 'undo' })}>{t('undo')}</button>}

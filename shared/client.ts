@@ -11,7 +11,7 @@ export function connect({ url, first, onMessage, onStatus, Socket = WebSocket }:
   onStatus?: (online: boolean) => void;
   Socket?: new (url: string) => WebSocket;
 }) {
-  let ws: WebSocket | null = null, stopped = false, online = false, tries = 0, heard = 0;
+  let ws: WebSocket | null = null, stopped = false, online = false, tries = 0, heard = 0, gap = 0;
   let retry: ReturnType<typeof setTimeout> | undefined, giveUp: ReturnType<typeof setTimeout> | undefined;
   let state: State | null = null, buzzing: number | null = null;
 
@@ -19,12 +19,15 @@ export function connect({ url, first, onMessage, onStatus, Socket = WebSocket }:
   const status = (now: boolean) => { if (now !== online) { online = now; onStatus?.(now); } };
   const detach = () => { if (ws) { ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; ws.close(); ws = null; } clearTimeout(giveUp); };
 
+  // Android stops performance.now() while the phone sleeps, so a countdown would resume where it was. Both clocks drifting apart shows it.
+  const clockGap = () => Date.now() - performance.now(), slept = () => Math.abs(clockGap() - gap) > 250;
+
   function open() {
     clearTimeout(retry); detach();
     if (stopped) return;
     const mine = ws = new Socket(url);
     giveUp = setTimeout(lost, CONNECT_MS); // a phone without Wi-Fi can hang here for a minute
-    mine.onopen = () => { clearTimeout(giveUp); heard = performance.now(); send(first); };
+    mine.onopen = () => { clearTimeout(giveUp); heard = performance.now(); gap = clockGap(); send(first); };
     mine.onmessage = e => { heard = performance.now(); receive(JSON.parse(e.data)); };
     mine.onclose = lost; mine.onerror = () => {}; // a close always follows
   }
@@ -49,7 +52,7 @@ export function connect({ url, first, onMessage, onStatus, Socket = WebSocket }:
 
   const beat = setInterval(() => {
     if (ws?.readyState !== 1) return;
-    if (performance.now() - heard > SILENCE_MS) lost(); else send({ t: 'ping' });
+    if (slept()) open(); else if (performance.now() - heard > SILENCE_MS) lost(); else send({ t: 'ping' });
   }, PING_MS);
   const resend = setInterval(buzzAgain, RESEND_MS);
   function stop() { stopped = true; clearInterval(beat); clearInterval(resend); clearTimeout(retry); detach(); }
@@ -66,7 +69,7 @@ export function connect({ url, first, onMessage, onStatus, Socket = WebSocket }:
     },
     password(password: string) { if (first.t === 'hello') { first.password = password; send(first); } },
     /** Call when the phone wakes up or gets its network back. */
-    wake() { if (stopped) return; if (ws?.readyState === 1 && performance.now() - heard < SILENCE_MS) send({ t: 'ping' }); else { tries = 0; open(); } },
+    wake() { if (stopped) return; if (ws?.readyState === 1 && !slept() && performance.now() - heard < SILENCE_MS) send({ t: 'ping' }); else { tries = 0; open(); } },
     close: stop,
     get token() { return first.t === 'hello' ? first.token : undefined; },
   };

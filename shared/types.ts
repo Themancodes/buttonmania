@@ -62,7 +62,7 @@ export type State = {
   msLeft: number | null; msTotal: number | null; // time left, not a clock time: phone clocks disagree
   buzzer: string | null; timeUp: boolean; reopened: boolean; missed: string[]; eligible: string[] | null;
   referee: string | null; judge: string | null; winner: string | null; leaders: string[];
-  tiebreak: boolean; canUndo: boolean;
+  tiebreak: boolean; canUndo: boolean; canNext: boolean;
 };
 /** Someone choosing a name and color, not in the game yet. */
 export type Visitor = { t: 'visitor'; seq: number; token: string; session: SessionInfo; version: number; taken: { color: number; name: string }[]; full: boolean };
@@ -76,5 +76,5 @@ export type ServerMsg =
   | { t: 'welcome'; slug: string; token: string }
   | { t: 'password'; token: string; wrong: boolean; waitMs: number }
   | { t: 'error'; code: ErrorCode; for?: string }
-  | { t: 'bye'; reason: 'removed' | 'replaced' | 'ended' | 'not-found' | 'wait' }
+  | { t: 'bye'; reason: 'removed' | 'left' | 'replaced' | 'ended' | 'not-found' | 'wait' }
   | { t: 'pong' };
