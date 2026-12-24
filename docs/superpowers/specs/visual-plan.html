@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>ButtonMania visual plan</title>
+<meta name="claude:search" content="A visual design plan for ButtonMania, a quiz buzzer party game for up to 16 phones. The reader plays a sample round across three mock phones, where a ring of glowing dots counts down around the button, lights orbit the answering player's name, then sees button states, joining screens, speed targets, modes, settings and phases. Black dot-matrix cyberpunk look. Also: buzzer app mockup, prototype.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght,ROND@700..900,100&family=Geist:wght@400..700&display=swap">
+<style>
+:root{color-scheme:dark;--red:#ff3b30;--dim:#a3a3a8;--line:#2b2b30}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:#f4f4f5;font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.dots{background:#000 radial-gradient(#26262b 1.2px,transparent 1.6px) 0 0/14px 14px}
+h1,h2,h3,.d{font-family:Doto,"Courier New",monospace;font-variation-settings:"ROND" 100;font-weight:900;line-height:1.05;margin:0 0 .45em}
+h1{font-size:clamp(36px,6.4vw,64px)}h2{font-size:clamp(29px,4vw,42px)}h3{font-size:23px}
+p{margin:0 0 1em;max-width:66ch}.dots .in>p,.dots .cap{background:#000;width:fit-content}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:22px;margin-top:26px}
+#demo{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.phones>div{display:flex;flex-direction:column}
+.ph{--c:#fff;flex:1;position:relative;overflow:hidden;isolation:isolate;background:#050506;border:1px solid #47474e;outline:5px solid #17171a;border-radius:34px;padding:22px 16px 18px;min-height:430px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.ph h3{margin:0}.ph small,.cap{font-size:14px;color:var(--dim)}.cap{margin:16px auto 0;padding:0 8px;text-align:center}
+.grow{flex:1;display:grid;place-items:center;align-content:center;gap:12px}
+button,.btn{font:600 16px Geist,sans-serif;min-height:48px;border:1px solid #fff;border-radius:99px;padding:8px 16px;background:#fff;color:#000;width:100%;display:grid;place-items:center}
+button{cursor:pointer;touch-action:manipulation}.alt{background:#000;color:#fff;border-color:#5a5a62}
+button:disabled{background:#0d0d0f;color:#8b8b92;border-color:var(--line);cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+/* orbiting lights: x and y swing a quarter turn apart, so only transforms animate */
+.atom{position:relative;width:min(100%,250px);aspect-ratio:1;container-type:inline-size;margin:auto}
+.orb{position:absolute;inset:0;transform:rotate(var(--r))}
+.orb::before{content:"";position:absolute;left:3cqw;right:3cqw;top:33cqw;bottom:33cqw;border:1px dotted #55555c;border-radius:50%}
+.orb b,.orb u{position:absolute;left:50%;top:50%;animation:x 1.1s cubic-bezier(.37,0,.63,1) infinite alternate;animation-delay:calc(var(--o) + var(--t)*.035s)}
+.orb u{left:0;top:0;animation-name:y;animation-delay:calc(var(--o) + .55s + var(--t)*.035s)}
+.orb u::after{content:"";position:absolute;width:5cqw;height:5cqw;margin:-2.5cqw;border-radius:50%;background:color-mix(in srgb,var(--c),#fff 45%);box-shadow:0 0 3cqw var(--c),0 0 8cqw var(--c);opacity:calc(1 - var(--t)*.13);transform:scale(calc(1 - var(--t)*.11))}
+@keyframes x{from{transform:translateX(-47cqw)}to{transform:translateX(47cqw)}}
+@keyframes y{from{transform:translateY(-17cqw)}to{transform:translateY(17cqw)}}
+.atom .who{background:radial-gradient(#030304 38%,transparent 68%)}
+/* dot ring: lit layer has a static glow, only its opacity changes */
+.ring{position:relative;width:min(100%,250px);aspect-ratio:1;container-type:inline-size;display:grid;place-items:center;margin:auto}
+.ring i{position:absolute;left:50%;top:50%;width:2.6cqw;height:2.6cqw;margin:-1.3cqw;border-radius:50%;background:#2c2c31;transform:rotate(calc(var(--i)*6deg)) translateY(-46cqw)}
+.ring i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--l,#fff);box-shadow:0 0 1.6cqw var(--l,#fff),0 0 5cqw var(--l,#fff);opacity:0;transition:opacity .25s}
+.ring i.on::after{opacity:1}.last{--l:var(--red)}
+.buzz{width:74cqw;height:74cqw;border-radius:50%;padding:0;color:#fff;font:900 13cqw Doto,monospace;font-variation-settings:"ROND" 100;border:1px solid var(--c);background:radial-gradient(#ffffff2e .5cqw,transparent .7cqw) 50%/3.7cqw 3.7cqw,radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--c) 85%,#000),color-mix(in srgb,var(--c) 22%,#000) 72%);box-shadow:0 0 9cqw color-mix(in srgb,var(--c) 60%,transparent),inset 0 0 7cqw color-mix(in srgb,var(--c) 55%,transparent);transition:transform .06s}
+.buzz:not(:disabled):active{transform:scale(.94)}
+.buzz:disabled{color:#8b8b92;border-color:#34343a;box-shadow:none;background:radial-gradient(#ffffff17 .5cqw,transparent .7cqw) 50%/3.7cqw 3.7cqw,#0a0a0c}
+.who{position:absolute;inset:16%;display:grid;place-content:center;gap:2cqw;font:900 14cqw/1 Doto,monospace;font-variation-settings:"ROND" 100}
+.who small{font:500 14px Geist,sans-serif;color:#fff}
+.glow{color:var(--c);text-shadow:0 0 14px var(--c)}
+.win::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 48%,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 45%,#000) 45%,#000 95%);animation:f .55s 3 both;opacity:.55}
+@keyframes f{0%,100%{opacity:.4}40%{opacity:1}}
+.big{font-size:84px;line-height:1;margin:0}.red{color:var(--red);text-shadow:0 0 16px var(--red)}
+#join{grid-template-columns:minmax(0,1fr)}@media(min-width:620px){#join{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1120px){#join{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#join .ph{flex:none;height:640px}
+.f{position:relative;display:block;text-align:left;padding-top:20px}
+.f input,.f select{width:100%;height:44px;border:0;border-bottom:1px solid #6a6a72;border-radius:0;background:none;color:#fff;font:500 18px Geist,sans-serif;padding:0;outline:0;appearance:none}
+.f option{background:#111}
+.f span{position:absolute;left:0;top:29px;font:900 22px/1 Doto,"Courier New",monospace;font-variation-settings:"ROND" 100;color:#d6d6da;pointer-events:none;transform-origin:0 0;transition:transform .2s}
+.f:focus-within span,.f input:not(:placeholder-shown)~span,.f select~span{transform:translateY(-24px) scale(.72)}
+.f em{position:absolute;right:0;top:31px;font:400 14px Geist,sans-serif;color:var(--dim);pointer-events:none}.f input:not(:placeholder-shown)~em{opacity:0}
+.f::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:7px;background:radial-gradient(circle,#fff 1.5px,#fff5 2px,transparent 3.2px) 0 0/8px 7px;clip-path:inset(0 100% 0 0);transition:clip-path .35s}
+.f:focus-within::after{clip-path:inset(0)}
+.tg{display:flex;align-items:center;gap:12px;text-align:left;font-size:15px;min-height:44px;cursor:pointer}.tg input{appearance:none;flex:none;width:46px;height:26px;margin:0 0 0 auto;border:1px solid #6a6a72;border-radius:99px;background:radial-gradient(circle,#8b8b92 6px,transparent 7px) -10px 0/100% 100% no-repeat;cursor:pointer;transition:background-position .2s}.tg input:checked{border-color:#fff;background:radial-gradient(circle,#fff 6px,#fff5 7px,transparent 11px) 10px 0/100% 100% no-repeat}.tg input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.sw.all{display:grid;grid-template-columns:repeat(16,1fr);gap:3px 0;justify-items:center}.sw.all i{width:5px;height:5px;box-shadow:0 0 5px var(--c)}
+.sw{display:flex;justify-content:space-between;padding:2px 0}.sw i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+/* name screen button: drawn once in white, tinted by one color layer, so changing hue never redraws the glow */
+.pb{position:relative;width:min(100%,250px);aspect-ratio:1;container-type:inline-size;margin:auto;isolation:isolate}
+.art,.tint{position:absolute;inset:-6%}.art{background:#000;display:grid;place-items:center;will-change:transform}
+.tint{inset:-5%;background:var(--c);mix-blend-mode:multiply}
+.art i{position:absolute;left:50%;top:50%;width:2.6cqw;height:2.6cqw;margin:-1.3cqw;border-radius:50%;background:#fff;box-shadow:0 0 1.6cqw #fff,0 0 5cqw #fff;transform:rotate(calc(var(--i)*6deg)) translateY(-46cqw)}
+.disc{width:74cqw;height:74cqw;border-radius:50%;border:1px solid #fff;background:radial-gradient(#ffffff2e .5cqw,transparent .7cqw) 50%/3.7cqw 3.7cqw,radial-gradient(circle at 50% 28%,#d9d9d9,#383838 72%);box-shadow:0 0 11cqw #ffffffa6,inset 0 0 7cqw #ffffff8c}
+.pt{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:900 13cqw Doto,monospace;font-variation-settings:"ROND" 100}
+#pick{height:24px;font-weight:600;color:var(--c)}
+#dial{position:relative;height:104px;margin:-6px -16px 0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-mask:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);mask:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent)}
+#dial:active{cursor:grabbing}#dial:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:20px}
+#dial canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#dial span{position:absolute;left:50%;top:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff}
+#who{--c:#fff}#who{background:#000}#who h3{font-size:21px}.nm{position:relative;display:block}
+.nm input{width:100%;height:58px;border:0;border-bottom:1px solid #6a6a72;background:none;outline:0;text-align:center;color:color-mix(in srgb,var(--c),#fff 30%);text-shadow:0 0 14px var(--c);caret-color:var(--c);font:900 34px Doto,"Courier New",monospace;font-variation-settings:"ROND" 100;padding:0}
+.nm input::placeholder{color:#77777f;text-shadow:none;opacity:1}
+.nm::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:7px;background:radial-gradient(circle,var(--c) 1.5px,color-mix(in srgb,var(--c) 40%,transparent) 2px,transparent 3.4px) 0 0/8px 7px;clip-path:inset(0 50%);transition:clip-path .4s}.nm:focus-within::after{clip-path:inset(0)}
+#go{background:var(--c);border-color:transparent;box-shadow:0 0 22px color-mix(in srgb,var(--c) 45%,transparent)}
+/* QR lights: each one travels an oval around the code and pulses on its own */
+.qrw{position:relative;margin:26px 0 22px}.lit{position:absolute;z-index:-1;left:50%;top:50%}
+.lit b,.lit u{position:absolute;animation:qx var(--s) cubic-bezier(.37,0,.63,1) infinite alternate;animation-delay:var(--o)}
+.lit u{animation-name:qy;animation-delay:calc(var(--o) - var(--s)/2)}
+.lit u::after{content:"";position:absolute;width:var(--w);height:var(--w);margin:calc(var(--w)/-2);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c),#fff 35%),var(--c) 22%,color-mix(in srgb,var(--c) 38%,transparent) 52%,transparent);animation:puls calc(var(--s)*.62) ease-in-out infinite alternate}
+@keyframes qx{from{transform:translateX(-76px)}to{transform:translateX(76px)}}
+@keyframes qy{from{transform:translateY(-68px)}to{transform:translateY(68px)}}
+@keyframes puls{from{opacity:.3;transform:scale(.8)}to{opacity:1;transform:scale(1.12)}}
+.try{width:auto;margin:12px auto 0;background:#000;color:#fff;border-color:#5a5a62;font-size:14px;min-height:44px}
+.pl{display:flex;align-items:center;gap:10px;text-align:left;font-size:15px}.pl i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}.pl span{margin-left:auto;color:var(--dim)}
+.qr{width:136px;margin:auto;display:block;background:#fff;border-radius:14px;padding:12px}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:30px;text-align:center}.four p{margin:14px auto 0;font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:32px}.cols p{color:#d0d0d4}
+.num{font-size:clamp(40px,5vw,58px);margin:0;white-space:nowrap}
+dl{margin:0 0 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));column-gap:44px}
+dl div{border-top:1px solid var(--line);padding:13px 0;display:grid;grid-template-columns:125px 1fr;gap:14px}dt{font-weight:600}dd{margin:0;color:#d0d0d4}
+@media(prefers-reduced-motion:reduce){.win::before{animation:none}*{transition:none!important}.orb *{animation-play-state:paused!important}.lit *,.lit u::after{animation-play-state:paused!important}}
+</style></head><body>
+<section class="band dots"><div class="in">
+<h1>Lights on. First tap wins.</h1>
+<p>Play a round: open the question on the host phone, then tap BUZZ on Ana's or Leo's. The dots are the timer. Names and scores are samples.</p>
+<div class="phones" id="demo"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>One button, every mood</h2>
+<div class="four" id="moods"></div>
+</div></section>
+
+<section class="band dots"><div class="in">
+<h2>From greeting to playing</h2>
+<p>Guests scan with their normal camera and play in the browser, on Android or iPhone. The Android app shows the same screens.</p>
+<div class="phones" id="join">
+<div><div class="ph"><div class="grow"><div class="d" style="font-size:46px;margin:0">Button<br>Mania<span class="red">.</span></div><small>Ready to play?</small></div><span class="btn">Host a game</span><span class="btn alt">Join a game</span></div><p class="cap">Greeting</p></div>
+<div><div class="ph"><h3>New session</h3>
+<label class="f"><input id="sname" placeholder=" " maxlength="24" autocomplete="off" value="Friday trivia"><span>Session name</span></label>
+<label class="f"><input id="spass" placeholder=" " maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false"><span>Password</span><em>optional</em></label>
+<label class="f"><select id="spal"><option>Neon</option><option>Pastel</option><option>Laser</option></select><span>Player colors</span></label><div class="sw" id="sw"></div><label class="tg">Unique colors per player<input type="checkbox" role="switch" id="uni"></label>
+<label class="f"><select id="stpl"><option>Free for all, first to 10</option><option>Teams, 15 questions</option></select><span>Template</span></label>
+<div class="grow"></div><span class="btn">Create</span></div><p class="cap">New session. Try typing in it.</p></div>
+<div><div class="ph"><h3 id="ltitle">Friday trivia</h3><div class="qrw"><div id="lits"></div><svg class="qr" id="qr" role="img" aria-label="Illustration of a QR code"></svg></div><div class="d glow" id="slug" style="font-size:31px;margin:0" aria-live="polite">cute<br>squirrel</div><span class="btn alt">Share link</span><div class="pl" style="--c:#19d3ff"><i></i>Ana<span>Edit</span></div><div class="pl" style="--c:#ff4fd8"><i></i>Leo<span>Edit</span></div><div class="grow"></div><span class="btn">Choose mode</span></div><p class="cap">Lobby, with lights dancing behind the QR</p><button class="try" id="next">Show another name</button></div>
+<div><div class="ph" id="who"><h3>What's your name?</h3><label class="nm"><input id="gname" aria-label="Your name" placeholder="Type here" maxlength="20" autocomplete="off" spellcheck="false"></label><div class="pb"><div class="art" id="art"><div class="disc"></div></div><div class="tint"></div><div class="pt">BUZZ</div></div><div id="pick"></div><div id="dial" role="slider" tabindex="0" aria-label="Your color" aria-valuemin="1" aria-valuemax="16"><canvas id="cv"></canvas><span></span></div><span class="btn" id="go">I'm ready</span></div><p class="cap">Turn the dial to pick your color</p><button class="try" id="more">Someone takes this color</button></div>
+</div></div></section>
+
+<section class="band"><div class="in">
+<h2>Fast and reliable comes first</h2>
+<p>These are targets I'll measure with 16 players on one Wi-Fi network, not results yet. No visual effect may delay a tap.</p>
+<div class="cols">
+<div><p class="d num">0.1 s</p><p>or less from a tap to everyone seeing the winner, for 95 of 100 taps</p></div>
+<div><p class="d num">2 s</p><p>or less from opening the link to typing a name</p></div>
+<div><p class="d num">2 s</p><p>or less to rejoin once Wi-Fi is back, with name and score kept</p></div>
+<div><p class="d num red">0</p><p>questions with two winners. The server confirms before any phone says "first"</p></div>
+</div></div></section>
+
+<section class="band dots"><div class="in" style="background:#000">
+<h2>Three ways to play</h2>
+<div class="cols">
+<div><h3>Free for all</h3><p>Everyone against everyone.</p></div>
+<div><h3>Teams</h3><p>Captains pick in turns, or teams are random. Anyone can buzz and the team gets the point. A wrong answer locks the whole team for that question.</p></div>
+<div><h3>Custom</h3><p>The host picks two or more players for each question. The rest watch.</p></div>
+</div>
+<h2 style="margin-top:32px">Settings you can save as a template</h2>
+<dl>
+<div><dt>Wrong answer</dt><dd>Lose a point, or no penalty</dd></div>
+<div><dt>Game ends</dt><dd>First to N points, after N questions, or when the host ends it</dd></div>
+<div><dt>Timers</dt><dd>15 s to buzz and 30 s to answer, both adjustable</dd></div>
+<div><dt>Host plays too</dt><dd>A referee judges the host's answers and sits out that question. Rotates each question, or fixed.</dd></div>
+<div><dt>Advanced</dt><dd>After a wrong answer: reopen, end the question, or host decides</dd></div>
+<div><dt>Flashing</dt><dd>Kept slow, and can be turned off for photosensitive players</dd></div>
+</dl>
+<h2>Built in three phases</h2>
+<div class="cols">
+<div><h3>1. The buzzer</h3><p>Everything on this page. Built on your Mac first, then deployed with HTTPS for a real game night.</p></div>
+<div><h3>2. Accounts and questions</h3><p>Optional accounts. Your questions live in the cloud, public or private. Guests still need no account.</p></div>
+<div><h3>3. Browse trivias</h3><p>Find public questions, plus our own library. Includes a way to report bad content.</p></div>
+</div></div></section>
+<script>{
+const P=[{n:'Ana',c:'#19d3ff',p:3},{n:'Leo',c:'#ff4fd8',p:2}],el=document.getElementById('demo'),N=60;
+let s='ready',w=-1,out=[],left=0,rest=0,msg='Read the question aloud';
+const max=()=>s==='open'?15:30,live=()=>s==='open'||s==='answer',sec=()=>live()?Math.ceil(left):'',
+ // dots go dark clockwise from the top
+ ring=(k,inner,cls='',css='')=>`<div class="ring ${cls}" style="${css}">${Array.from({length:N},(_,i)=>`<i class="${i>=N-k?'on':''}" style="--i:${i}"></i>`).join('')}${inner}</div>`,
+ // each orbit is one light with a fading trail
+ atom=(n,sub,css='')=>`<div class="atom" style="${css}">${[0,60,120].map((r,j)=>`<div class="orb" style="--r:${r}deg;--o:${-9-j*.73}s">${[0,1,2,3,4,5,6].map(t=>`<b style="--t:${t}"><u></u></b>`).join('')}</div>`).join('')}<div class="who"><span class="glow">${n}</span><small>${sub}</small></div></div>`;
+const finish=m=>{s='done';rest=3;msg=m},ready=()=>{s='ready';out=[];w=-1;msg='Read the question aloud'};
+function draw(focus){
+ const k=live()?Math.ceil(left/max()*N):0,last=live()&&left<=5?'last':'',a=s==='answer';
+ el.innerHTML=`<div><div class="ph"><h3>Friday trivia</h3><small>Ana ${P[0].p} · Leo ${P[1].p}</small><div class="grow"><p class="d big" data-s>${sec()||'--'}</p><span role="status">${a?`<b class="glow" style="--c:${P[w].c}">${msg}</b>`:`<b>${msg}</b>`}</span></div>${
+  a?'<button id="ok">Correct</button><button id="no" class="alt">Wrong</button>':`<button id="open" ${s==='open'?'disabled':''}>Open question</button>`}</div><p class="cap">Host</p></div>`
+ +P.map((p,i)=>{const me=a&&w===i,can=s==='open'&&!out.includes(i),c=a?P[w].c:p.c;
+  return `<div><div class="ph ${me?'win':''}" style="--c:${c}"><h3>${p.n}</h3><small>${p.p} points</small><div class="grow">${
+   a&&!me?atom(P[w].n,'is answering'):ring(k,a?`<div class="who">${out.length?'YOUR<br>TURN':'YOU&rsquo;RE<br>FIRST'}<small>Answer now</small></div>`
+    :`<button class="buzz" id="b${i}" ${can?'':'disabled'} aria-label="Buzz as ${p.n}">BUZZ</button>`,last,me&&!last?'--l:#fff':'')}</div><small>${a?(me?`<span data-s>${sec()}</span> s to answer`:'Locked'):out.includes(i)?'Out for this question':can?`<span data-s>${sec()}</span> s to buzz`:'Wait for the host'}</small></div><p class="cap">${p.n}'s phone</p></div>`}).join('');
+ if(focus)document.getElementById(focus)?.focus({preventScroll:true});
+}
+const on=e=>{const id=e.target.id;let f;
+ if(e.type==='pointerdown'&&!/^b\d$/.test(id))return; // buzz on touch, everything else on click
+ if(id==='open'){if(s==='done'&&rest>2.5)return; // a double tap on Correct or Wrong must not open the next question
+  ready();s='open';left=15;msg='Waiting for a tap';f='b0'}
+ else if(/^b\d$/.test(id)&&s==='open'&&!out.includes(+id[1])){w=+id[1];s='answer';left=30;msg=P[w].n+(out.length?' is answering.':' was first.')+' Is it right?';f='ok'}
+ else if(id==='ok'){P[w].p++;finish('Point for '+P[w].n);f='open'}
+ else if(id==='no'){P[w].p--;out.push(w);const all=out.length===P.length,m=P[w].n+' loses a point. ';if(all)finish(m+'Nobody left.');else{s='open';msg=m+'Reopened!'}left=15;f=all?'open':'b'+(1-w)}
+ else return;draw(f)};
+el.addEventListener('pointerdown',on);el.addEventListener('click',on);
+setInterval(()=>{if(s==='done'&&(rest-=.25)<=0){ready();return draw(document.activeElement?.id)}
+ if(!live()||left<=0)return;left-=.25;
+ if(!left&&s==='open'){finish('Nobody buzzed. No points change.');return draw('open')}
+ const k=Math.ceil(left/max()*N);
+ el.querySelectorAll('.ring').forEach(r=>{r.classList.toggle('last',left<=5);r.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i>=N-k))});
+ el.querySelectorAll('[data-s]').forEach(b=>{if(b.textContent!=sec())b.textContent=sec()});
+ if(!left)el.querySelector('[role=status] b').textContent=msg='Time is up. The judge decides.'},250);
+draw();
+const bz=x=>`<div class="buzz" style="display:grid;place-items:center">${x}</div>`,off='<button class="buzz" disabled tabindex="-1">WAIT</button>';
+document.getElementById('moods').innerHTML=[
+ ['Locked','Everything is dark while the host reads.',ring(0,off)],
+ ['Live','The ring lights up and the button glows in your color.',ring(44,bz('BUZZ'),'','--c:#19d3ff')],
+ ['Hurry','The last 5 seconds turn red.',ring(17,bz('BUZZ'),'last','--c:#19d3ff')],
+ ['First','Every light fires in your color, with sound and vibration.',ring(60,`<div class="who glow">YOU&rsquo;RE<br>FIRST</div>`,'','--c:#19d3ff;--l:#19d3ff')],
+ ['Your turn','After a wrong answer, the next player sees this instead.',ring(60,`<div class="who glow">YOUR<br>TURN</div>`,'','--c:#ff4fd8;--l:#ff4fd8')],
+ ['Watching','Lights in the answering player&rsquo;s color orbit their name until the judge decides.',atom('Ana','is answering','--c:#19d3ff')]
+].map(([t,d,r])=>`<div>${r}<p><b>${t}.</b> ${d}</p></div>`).join('');
+let q='';const eye=(x,y)=>`<path d="M${x} ${y}h7v7h-7zM${x+1} ${y+1}v5h5v-5z" fill-rule="evenodd"/><path d="M${x+2} ${y+2}h3v3h-3z"/>`;
+for(let y=0;y<21;y++)for(let x=0;x<21;x++)if(!((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))&&(x*7+y*13+x*y*3)%5<2)q+=`<circle cx="${x+.5}" cy="${y+.5}" r=".45"/>`;
+const v=document.getElementById('qr');v.setAttribute('viewBox','0 0 21 21');v.innerHTML=q+eye(0,0)+eye(14,0)+eye(0,14);
+}</script>
+<script>{
+const $=i=>document.getElementById(i),
+ // palettes: lightness, how much it varies, color strength
+ PAL={Neon:[.76,.1,.19],Pastel:[.86,.03,.09],Laser:[.7,.1,.25]},
+ NAMES='Rose Coral Orange Amber Yellow Lime Green Emerald Turquoise Cyan Sky Blue Indigo Violet Orchid Magenta'.split(' '),
+ WHO='Leo Ana Max Eva Teo Mia Iker Zoe Hugo Luna Noa Bruno Vera Gael Alma'.split(' '),
+/*color*/
+ // 16 personal variants: 4 tones x 4 small hue shifts, ordered so the first players differ the most
+ TONE=[[0,1],[.12,.45],[-.12,1],[-.01,.5]],SHIFT=[-2.8,2.8,-8.4,8.4],
+ // q: place on the dial (0 to 16), v: player number for unique colors, none for shared ones
+ color=(q,T,v)=>{const[dl,k]=v==null?[0,1]:TONE[v%4],h=(q*22.5+5+(v==null?0:SHIFT[v>>2]))*Math.PI/180,L=T[0]+T[1]*Math.cos(h-1.833)+dl*(T[0]>.8?.6:1),a=T[2]*k*Math.cos(h),b=T[2]*k*Math.sin(h),
+  l=(L+.3963*a+.2158*b)**3,m=(L-.1056*a-.0639*b)**3,s=(L-.0895*a-1.2915*b)**3,
+  f=x=>Math.round(255*Math.min(1,Math.max(0,x<=.0031?12.92*x:1.055*x**(1/2.4)-.055)));
+  return`rgb(${f(4.0767*l-3.3077*m+.231*s)},${f(-1.2685*l+2.6098*m-.3413*s)},${f(-.0042*l-.7034*m+1.7076*s)})`};
+/*endcolor*/
+/*logic*/
+// The dial is a loop of 16 colors with a width each. Taken colors shrink to 0 and the gap closes.
+const mod=n=>(n%16+16)%16;
+const dialState=()=>({free:Array(16).fill(true),w:Array(16).fill(1),sel:10,off:0}); // off: how far the center is past sel
+// distance from color i to the nearest free one in a direction
+const hop=(D,i,dir)=>{let d=0,j=i;do{const k=mod(j+dir);d+=(D.w[j]+D.w[k])/2;j=k}while(!D.free[j]);return[j,Math.max(d,.001)]};
+// the free color closest to the center, and how far off it is
+const closest=(D,i,off)=>{for(let n=0;n<400;n++){const dir=off>0?1:-1,[j,d]=hop(D,i,dir);if(Math.abs(off)<=d/2)break;i=j;off-=dir*d}return[i,off]};
+const place=(D,off)=>{[D.sel,D.off]=closest(D,D.sel,off)};
+// someone else took color i; true when it was the one you were on
+const take=(D,i)=>{const mine=D.sel===i;D.free[i]=false;if(mine){const[j,d]=hop(D,i,1);D.sel=j;D.off-=d}return mine};
+/*end*/
+let T=PAL.Neon,HUE,SPR,D=dialState(),me=null,drag=null,raf=0,shown='',note='',noteT=0,who1=0,W=0;
+const DPR=Math.min(2,devicePixelRatio||1),R=165,STEP=62,cv=$('cv'),g=cv.getContext('2d'),dial=$('dial'),who=$('who');
+$('art').insertAdjacentHTML('afterbegin',Array.from({length:60},(_,i)=>`<i style="--i:${i}"></i>`).join(''));
+$('lits').innerHTML=[['#19d3ff',118,7.5,0],['#ff4fd8',112,9,-6],['#9b6bff',84,6.2,-3.4],['#19d3ff',70,8.2,-11],['#ff4fd8',66,5.6,-8]].map(([c,w,t,o])=>`<div class="lit" style="--c:${c};--w:${w}px;--s:${t}s;--o:${o-20}s"><b><u></u></b></div>`).join('');
+// each light with its glow is drawn once per palette, then only copied
+function skin(){HUE=Array.from({length:16},(_,i)=>color(i,T,me));
+ $('sw').className='sw'+(me==null?'':' all');$('sw').innerHTML=(me==null?HUE:Array.from({length:256},(_,i)=>color(i%16,T,i>>4))).map(c=>`<i style="--c:${c}"></i>`).join('');
+ SPR=HUE.map(h=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=120*DPR;x.scale(DPR,DPR);x.fillStyle=x.shadowColor=h;
+  for(const b of[26,10]){x.shadowBlur=b*DPR;x.beginPath();x.arc(60,60,20,0,7);x.fill()}return c});shown=''}
+const spot=(d,r)=>[W/2+r*Math.sin(d*Math.PI/8),r*(1-Math.cos(d*Math.PI/8))];
+function lamp(i,d){const a=Math.abs(d),z=D.w[i];if(a>3.4||z<.02)return;const[x,y]=spot(d,R),s=15*z*Math.max(.5,1.35-.75*Math.min(a,1));g.drawImage(SPR[i],x-s*3,40+y-s*3,s*6,s*6)}
+function draw(){
+ const[at,o]=closest(D,D.sel,D.off),[nx,gap]=hop(D,at,o<0?-1:1),q=at+(o<0?-(mod(at-nx)||16):mod(nx-at)||16)*Math.abs(o)/gap,txt=note||NAMES[at];
+ who.style.setProperty('--c',color(D.free.filter(Boolean).length>1?q:at,T,me));
+ if(txt!==shown){shown=txt;$('pick').textContent=txt;dial.setAttribute('aria-valuenow',at+1);dial.setAttribute('aria-valuetext',txt)}
+ g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,104);
+ for(const dir of[1,-1]){let d=-D.off,i=D.sel;if(dir>0)lamp(i,d);
+  while(d*dir<3.6){const j=mod(i+dir),e=(D.w[i]+D.w[j])/2||.0625;g.globalAlpha=.6;g.fillStyle=HUE[i];
+   for(let k=1,n=Math.round(e*4);k<=n;k++){const c=d+dir*e*k/n;if(Math.abs(c)>3.4)continue;const[x,y]=spot(c,137);g.beginPath();g.arc(x,68+y,2,0,7);g.fill()}
+   g.globalAlpha=1;d+=dir*e;i=j;lamp(i,d)}}
+}
+function run(){raf=0;let busy=false;
+ D.w=D.w.map((w,i)=>{const t=+D.free[i];if(Math.abs(w-t)<.01)return t;busy=true;return w+(t-w)*.14});
+ if(!drag&&D.off){D.off=Math.abs(D.off)<.004?0:D.off*.85;busy=true}
+ if(note){if(performance.now()>noteT)note='';busy=true}
+ draw();if(busy)wake()}
+const wake=()=>{if(!raf)raf=requestAnimationFrame(run)};
+// stop on the free color nearest to where the dial would coast to
+const coast=m=>{const from=D.off,[i]=closest(D,D.sel,from+m);let d=0,j=D.sel;const dir=m<0?-1:1;while(j!==i){const h=hop(D,j,dir);j=h[0];d+=dir*h[1]}D.sel=i;D.off=from-d;wake()};
+dial.addEventListener('pointerdown',v=>{dial.setPointerCapture(v.pointerId);place(D,D.off);drag={x:v.clientX,v:0,t:v.timeStamp,far:0,x0:v.clientX}});
+dial.addEventListener('pointermove',v=>{if(!drag)return;const dx=v.clientX-drag.x,dt=Math.max(1,v.timeStamp-drag.t);drag.v=.6*drag.v+.4*dx/dt;drag.x=v.clientX;drag.t=v.timeStamp;drag.far=Math.max(drag.far,Math.abs(v.clientX-drag.x0));place(D,D.off-dx/STEP);wake()});
+const end=v=>{if(!drag)return;const q=drag;drag=null;
+ if(q.far<5&&v.type==='pointerup'){const b=dial.getBoundingClientRect();return coast((v.clientX-b.left-b.width/2)/STEP)}
+ coast(-(v.timeStamp-q.t>80?0:q.v)*150/STEP)};
+dial.addEventListener('pointerup',end);dial.addEventListener('pointercancel',end);
+dial.addEventListener('keydown',v=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[v.key];if(k){v.preventDefault();const[j,d]=hop(D,D.sel,k);D.sel=j;D.off-=k*d;wake()}});
+$('more').addEventListener('click',()=>{
+ if(me!=null){me=(me+1)%16;skin();return draw()}
+ if(D.free.filter(Boolean).length<2)D.free=Array(16).fill(true);
+ else{const i=D.sel;take(D,i);note=`${WHO[who1++%WHO.length]} got ${NAMES[i]}`;noteT=performance.now()+1800}
+ wake()});
+$('uni').addEventListener('change',e=>{me=e.target.checked?0:null;D.free=Array(16).fill(true);note='';$('more').textContent=me==null?'Someone takes this color':'See the next player\u2019s shades';skin();wake()});
+$('spal').addEventListener('change',e=>{T=PAL[e.target.value];skin();draw()});
+$('gname').addEventListener('input',e=>e.target.style.fontSize=e.target.value.length>10?Math.max(17,360/e.target.value.length)+'px':'');
+$('sname').addEventListener('input',e=>$('ltitle').textContent=e.target.value||'New session');
+const WORDS=['cute squirrel','oruga mojada','sleepy otter','perro frío','dizzy penguin','pulpo risueño','brave pickle','llama dormilona','shy cactus','gato valiente'];let wi=0;
+$('next').addEventListener('click',()=>{const[a,b]=WORDS[++wi%WORDS.length].split(' '),e=$('slug');e.replaceChildren(a,document.createElement('br'),b)});
+skin();new ResizeObserver(()=>{W=dial.clientWidth;cv.width=W*DPR;cv.height=104*DPR;draw()}).observe(dial);
+}</script></body></html>
