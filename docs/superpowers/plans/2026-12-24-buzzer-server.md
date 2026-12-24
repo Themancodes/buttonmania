@@ -51,45 +51,45 @@
 
 **Produces:** `color(q, palette, variant?)`, `PALETTES`, `COLOR_NAMES`; `dialState()`, `hop`, `closest`, `place`, `take`; `makeName(lang, taken: (key) => boolean): {slug, words} | null`, `nameKey(text): string`.
 
-- [ ] Tests: each palette gives 256 different colors, and the first four versions of a color differ by at least 3 (OKLab x100). Taking the color under you 15 times always lands on a free one. Taking another leaves you still.
-- [ ] Tests: at least 150 nouns and 100 adjectives per language, no repeats after normalizing. `nameKey('Oruga  Mojada') === nameKey('oruga-mojada')`, accents ignored. Spanish adjectives agree in gender. A taken name is never returned.
-- [ ] `npm test` fails, implement, passes. `npm run check` (tsc) clean. Commit.
+- [x] Tests: each palette gives 256 different colors, and the first four versions of a color differ by at least 3 (OKLab x100). Taking the color under you 15 times always lands on a free one. Taking another leaves you still.
+- [x] Tests: at least 150 nouns and 100 adjectives per language, no repeats after normalizing. `nameKey('Oruga  Mojada') === nameKey('oruga-mojada')`, accents ignored. Spanish adjectives agree in gender. A taken name is never returned.
+- [x] `npm test` fails, implement, passes. `npm run check` (tsc) clean. Commit.
 
 ### Task 2: Game rules
 
 **Produces:** `newGame(settings)`, `act(g, event, now): ErrorCode | null`, `tick(g, now): boolean`, `deadline(g): number | null`, `canBuzz(g, id)`, `judgeOf(g)`, `sideOf(g, id)`, `leaders(g)`.
 Phases: `lobby, ready, open, answering, decide, result, over`. `openId` rises on every open and reopen, and buzzes and verdicts carry it, so a late one cannot count for the wrong moment.
 
-- [ ] Buzz: first of two wins, second refused; buzz before open, with an old `openId`, from a referee, from a team that missed or from someone not picked is refused.
-- [ ] Time: 15 s without a buzz gives Result with no points; 30 s sets `timeUp` and the judge can still decide; Result becomes Ready after 3 s; open refused at 499 ms, accepted at 500 ms.
-- [ ] Wrong: reopen, end, or ask the host; -1 or no penalty; Review Focus 1.
-- [ ] Referee: judges the host's side only, rotates evenly, fixed stays, from another team, Review Focus 2.
-- [ ] Teams: random split differs by at most one, captains pick in turns, late joiner goes to the smallest team.
-- [ ] End: first to N, after N questions, by the host; tie gives an extra question for tied players only; undo returns to judging (Review Focus 3); skip does not count as a round.
-- [ ] Commit.
+- [x] Buzz: first of two wins, second refused; buzz before open, with an old `openId`, from a referee, from a team that missed or from someone not picked is refused.
+- [x] Time: 15 s without a buzz gives Result with no points; 30 s sets `timeUp` and the judge can still decide; Result becomes Ready after 3 s; open refused at 499 ms, accepted at 500 ms.
+- [x] Wrong: reopen, end, or ask the host; -1 or no penalty; Review Focus 1.
+- [x] Referee: judges the host's side only, rotates evenly, fixed stays, from another team, Review Focus 2.
+- [x] Teams: random split differs by at most one, captains pick in turns, late joiner goes to the smallest team.
+- [x] End: first to N, after N questions, by the host; tie gives an extra question for tied players only; undo returns to judging (Review Focus 3); skip does not count as a round.
+- [x] Commit.
 
 ### Task 3: Sessions
 
 **Produces:** `class Session` with `visit`, `join`, `profile`, `rename`, `remove`, `setConnected`, `snapshotFor(token)`, `checkPassword`.
 
-- [ ] Shared colors: second person to take a color gets `color-taken`; unique mode allows it and gives each a different version number.
-- [ ] Names: trimmed, 1 to 20, unique ignoring capitals. 17th player refused. Closed door refuses new people but not returning ones.
-- [ ] Password hashed with async scrypt (the sync one would delay buzzes). Review Focus 4: five wrong tries block that device for 60 s, and an address only after 30 tries a minute.
-- [ ] No snapshot contains another person's token, or the hash.
-- [ ] Commit.
+- [x] Shared colors: second person to take a color gets `color-taken`; unique mode allows it and gives each a different version number.
+- [x] Names: trimmed, 1 to 20, unique ignoring capitals. 17th player refused. Closed door refuses new people but not returning ones.
+- [x] Password hashed with async scrypt (the sync one would delay buzzes). Review Focus 4: five wrong tries block that device for 60 s, and an address only after 30 tries a minute.
+- [x] No snapshot contains another person's token, or the hash.
+- [x] Commit.
 
 ### Task 4: Live server and client
 
 **Produces:** `startServer({port, publicUrl?, webDir?}): Promise<{port, close}>`; `connect({url, slug?, token?, password?, onMessage, onStatus}): {send, buzz, close}`.
 
-- [ ] Over real sockets: create, join, open, buzz, judge; all see the same winner.
-- [ ] Drop a player mid-game: same name, color and score within 2 s. Review Focus 5.
-- [ ] Broken JSON, unknown messages and messages over 4 KB do not disturb the game. Wrong names are slowed down.
-- [ ] Host gone 10 minutes ends the session. Files outside the web folder are never served.
-- [ ] Commit.
+- [x] Over real sockets: create, join, open, buzz, judge; all see the same winner.
+- [x] Drop a player mid-game: same name, color and score within 2 s. Review Focus 5.
+- [x] Broken JSON, unknown messages and messages over 4 KB do not disturb the game. Wrong names are slowed down.
+- [x] Host gone 10 minutes ends the session. Files outside the web folder are never served.
+- [x] Commit.
 
 ### Task 5: Load test
 
-- [ ] `npm run load`: 16 players per session, everyone taps every question. Prints the 95th percentile from the first tap to the last screen, and the number of questions with more than one winner (must be 0).
-- [ ] `npm run load -- --bad`: up to 150 ms delay each way and random drops. All screens agree at the end of every question.
-- [ ] This measures the server on one machine, not the Wi-Fi. The Wi-Fi target is checked with real phones after the screens exist. Commit.
+- [x] `npm run load`: 16 players per session, everyone taps every question. Prints the 95th percentile from the first tap to the last screen, and the number of questions with more than one winner (must be 0).
+- [x] `npm run load -- --bad`: up to 150 ms delay each way and random drops. All screens agree at the end of every question.
+- [x] This measures the server on one machine, not the Wi-Fi. The Wi-Fi target is checked with real phones after the screens exist. Commit.

@@ -10,16 +10,24 @@ const bad = process.argv.includes('--bad'), SESSIONS = 4, PLAYERS = 16, QUESTION
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 /** A connection with a slow, uneven network that still keeps messages in order. */
-class Slow extends WebSocket {
-  #out = 0; #in = 0;
-  #later(last: number) { return Math.max(last, performance.now() + Math.random() * 150); }
-  send(data: string) { this.#out = this.#later(this.#out); setTimeout(() => { if (this.readyState === 1) super.send(data); }, this.#out - performance.now()); }
+class Slow extends (WebSocket as any) {
+  #out = lane(); #in = lane();
   #handler: ((e: MessageEvent) => void) | null = null;
+  send(data: string) { this.#out(() => { if (this.readyState === 1) super.send(data); }); }
   set onmessage(fn: any) {
     this.#handler = fn;
-    super.onmessage = fn && (e => { this.#in = this.#later(this.#in); setTimeout(() => this.#handler?.(e), this.#in - performance.now()); });
+    super.onmessage = fn && ((e: MessageEvent) => this.#in(() => this.#handler?.(e)));
   }
   get onmessage() { return this.#handler as any; }
+}
+/** Runs jobs up to 150 ms late, always first in, first out: equal timers alone do not promise that. */
+function lane() {
+  const jobs: (() => void)[] = [];
+  let last = 0;
+  return (job: () => void) => {
+    jobs.push(job); last = Math.max(last, performance.now() + Math.random() * 150);
+    setTimeout(() => jobs.shift()!(), last - performance.now());
+  };
 }
 
 const winners = new Map<string, Set<string>>(), latencies: number[] = [];
@@ -27,9 +35,9 @@ let drops = 0;
 
 function phone(first: Parameters<typeof connect>[0]['first'], session: number) {
   let socket: WebSocket | undefined, state: State | null = null, last: ServerMsg | null = null;
-  const waiting = new Set<() => void>(), Base = bad ? Slow : WebSocket;
+  const waiting = new Set<() => void>(), Base: any = bad ? Slow : WebSocket;
   const client = connect({
-    url: `ws://127.0.0.1:${PORT}/ws`, first, Socket: class extends Base { constructor(url: string) { super(url); socket = this; } },
+    url: `ws://127.0.0.1:${PORT}/ws`, first, Socket: class extends Base { constructor(url: string) { super(url); socket = this as any; } } as any,
     onMessage(m) {
       last = m;
       if (m.t === 'bye') throw new Error(`unexpected goodbye: ${m.reason}`);
