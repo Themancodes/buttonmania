@@ -26,12 +26,12 @@
 5. Two devices with the same browser session: the older tab says so and offers to continue here.
 
 ### Task 1: Base
-- [ ] Vite build served by the game server, fonts, styles from the mockup, both languages, connection store, sounds, vibration. Test: both languages have the same keys and placeholders.
+- [x] Vite build served by the game server, fonts, styles from the mockup, both languages, connection store, sounds, vibration. Test: both languages have the same keys and placeholders.
 ### Task 2: Joining
-- [ ] Greeting, join by name, new session, password, name screen with the dial, both color modes, lobby with QR and lights.
+- [x] Greeting, join by name, new session, password, name screen with the dial, both color modes, lobby with QR and lights.
 ### Task 3: Setup
-- [ ] Modes, settings, templates on the device, teams at random or by captains, team names.
+- [x] Modes, settings, templates on the device, teams at random or by captains, team names.
 ### Task 4: Playing
-- [ ] Ring, button, orbiting lights, judge controls, referee, custom picks, result, final score, tie, undo, skip, host menu.
+- [x] Ring, button, orbiting lights, judge controls, referee, custom picks, result, final score, tie, undo, skip, host menu.
 ### Task 5: Proof
-- [ ] A whole game in the browser through the local network address, both roles, all three modes, at phone size. Review Focus 1 to 5.
+- [x] A whole game in the browser through the local network address, both roles, all three modes, at phone size. Review Focus 1 to 5.
