@@ -127,9 +127,12 @@ test('garbage and oversized messages do not disturb the game', async () => {
 });
 test('a flood of messages closes only that connection', async () => {
   const raw = new Raw(url); await new Promise(r => raw.on('open', r));
+  raw.on('error', () => {});
   const closed = new Promise(r => raw.on('close', r));
   for (let i = 0; i < 500; i++) raw.send('{"t":"ping"}');
-  await closed;
+  // macOS sometimes loses the notice that the other side hung up, the next message finds out. The app sends one every 2 seconds.
+  const beat = setInterval(() => raw.send('{"t":"ping"}', () => {}), 50);
+  await closed; clearInterval(beat);
   const d = device({ t: 'hello', slug: 'no-such' });
   assert.equal((await d.until<Extract<ServerMsg, { t: 'bye' }>>(m => m.t === 'bye')).reason, 'not-found');
 });
