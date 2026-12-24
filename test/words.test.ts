@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { slugOf } from '../shared/slug.ts';
 import { makeName, nameKey, WORDS } from '../server/words.ts';
 
 test('enough words in both languages, none repeated', () => {
@@ -31,4 +32,8 @@ test('never returns a name that is in use, and finds the last free one', () => {
   const only = nameKey(WORDS.en.adjectives[7] + WORDS.en.nouns[9]);
   assert.equal(nameKey(makeName('en', key => key !== only)!.slug), only);
   assert.equal(makeName('en', () => true), null);
+});
+test('a link works however it was typed', () => {
+  for (const typed of ['/Oruga%20Mojada', 'oruga-mojada/', ' Oruga  mojada', 'ÓRUGA MOJADA']) assert.equal(slugOf(typed), 'oruga-mojada');
+  assert.equal(slugOf('/%'), ''); assert.equal(slugOf('/'), '');
 });
