@@ -9,7 +9,7 @@
     "build": "vite build",
     "start": "vite build --logLevel warn && node server/main.ts",
     "dev": "vite",
-    "test": "node --test --test-force-exit \"test/*.test.ts\"",
+    "test": "node --test \"test/*.test.ts\"",
     "check": "tsc --noEmit",
     "load": "node server/load.ts"
   },
