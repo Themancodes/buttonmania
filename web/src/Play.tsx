@@ -42,7 +42,7 @@ export function Play({ s }: { s: State }) {
     : <Ring endsAt={s.phase === 'open' ? endsAt : null} total={s.msTotal}><div class="mid count"><span class="d"><Seconds endsAt={s.phase === 'open' ? endsAt : null} /></span></div></Ring>;
   const tint = s.phase === 'result' ? colorOf(byId(s, s.winner), s.session) : answering && who ? colorOf(who, s.session) : myColor;
 
-  return <main class={`screen play ${mine ? 'win' : ''} ${flash ? '' : 'calm'}`} style={vars({ '--c': tint })}>
+  return <main class={`screen play ${mine ? 'win' : ''} ${flash ? '' : 'calm'} ${custom || lostReferee ? 'picking' : ''}`} style={vars({ '--c': tint })}>
     <header><button class="link auto" onClick={() => setMenu(true)}>{t('menu')}</button><b>{s.tiebreak ? t('extra') : t('question', { n: s.question + (s.phase === 'ready' ? 1 : 0) })}</b></header>
     <div class="scores" role="list" aria-label={t('score')}>{standings(s).sort((a, b) => me.plays ? +(b.side === me.side) - +(a.side === me.side) : 0).map(o => <span role="listitem" key={o.side} class={o.side === me.side && me.plays ? 'mine' : ''}><Dot color={o.color} />{o.name} <b>{o.score}</b></span>)}</div>
     <div class="grow">{middle}
@@ -50,7 +50,7 @@ export function Play({ s }: { s: State }) {
       <p class="status" role="status">{status}</p>
       {s.referee && s.referee !== s.you && !answering && <p class="dim">{t('refereeIs', { name: nameOf(byId(s, s.referee)) })}</p>}
     </div>
-    {custom && <><p class="dim">{t('pickPlayers')}</p><div class="chips">{players.map(p => { const on = chosen.includes(p.id); return <button class="chip" aria-pressed={on} key={p.id} onClick={() => setPicked(on ? chosen.filter(id => id !== p.id) : [...chosen, p.id])}><Dot color={colorOf(p, s.session)} />{nameOf(p)}</button>; })}</div></>}
+    {custom && <><p class="dim">{t('pickPlayers')}</p><div class="chips">{players.map(p => { const on = chosen.includes(p.id); return <button class="chip" aria-pressed={on} key={p.id} onClick={() => setPicked(now => now.includes(p.id) ? now.filter(id => id !== p.id) : [...now, p.id])}><Dot color={colorOf(p, s.session)} />{nameOf(p)}</button>; })}</div></>}
     {iJudge && <div class="row"><button class="alt" onClick={() => send({ t: 'judge', openId: s.openId, correct: false })}>{t('wrong')}</button><button onClick={() => send({ t: 'judge', openId: s.openId, correct: true })}>{t('correct')}</button></div>}
     {isHost && s.phase === 'decide' && <div class="row"><button class="alt" onClick={() => send({ t: 'decide', reopen: false })}>{t('noReopen')}</button><button onClick={() => send({ t: 'decide', reopen: true })}>{t('yesReopen')}</button></div>}
     {isHost && (s.phase === 'ready' || s.phase === 'result') && <button disabled={custom && chosen.length < 2} onClick={() => send(chosen.length ? { t: 'open', picked: chosen } : { t: 'open' })}>{t(s.phase === 'ready' ? 'open' : 'openEarly')}</button>}
