@@ -1,10 +1,9 @@
 // The rules of the game. No clocks, no network: every function gets the current time.
 import { randomInt } from 'node:crypto';
-import type { Action, Phase, Settings } from '../shared/types.ts';
+import type { Action, ErrorCode, Phase, Settings } from '../shared/types.ts';
 
 export type Player = { id: string; team: number | null; online: boolean; refereed: number };
 export type Team = { name: string; captain: string | null };
-export type ErrorCode = 'late' | 'locked' | 'not-now' | 'not-judge' | 'not-allowed' | 'bad-player' | 'need-players' | 'need-referee' | 'need-teams';
 
 export type Game = {
   host: string;

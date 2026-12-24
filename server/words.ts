@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
+import type { Lang } from '../shared/types.ts';
 
-export type Lang = 'en' | 'es';
 const list = (text: string) => text.trim().split(/\s+/);
 
 export const WORDS = {
