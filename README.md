@@ -2,6 +2,8 @@
 
 A quiz buzzer for game nights. One person hosts, up to 16 play from their phones, the first tap wins.
 
+Play at [buttonmania.party](https://buttonmania.party).
+
 ## Play on your own Wi-Fi
 
 ```bash
@@ -35,3 +37,7 @@ Run only one container per address: games live in its memory, and two would not 
 The approved design is in `docs/superpowers/specs/`.
 
 Fonts: [Doto](https://fonts.google.com/specimen/Doto) and [Geist](https://vercel.com/font), both under the SIL Open Font License.
+
+## License
+
+[AGPL-3.0](LICENSE). Use it, change it and share it. If you run a changed version for other people, share your changes with them too.
