@@ -10,6 +10,14 @@
   <link rel="manifest" href="/app.webmanifest">
   <link rel="stylesheet" href="/src/styles.css">
   <style>html{background:#000;color-scheme:dark}</style>
+  <script>
+    // the app itself could not be fetched, for example over the daily data limit
+    addEventListener('error', e => {
+      if (e.target.tagName !== 'SCRIPT') return;
+      document.body.style.cssText = 'color:#fff;font:18px system-ui;text-align:center;padding:40vh 24px 0';
+      document.body.textContent = navigator.language.startsWith('es') ? 'ButtonMania no puede abrir ahora. Intenta más tarde.' : 'ButtonMania can\'t open right now. Try again later.';
+    }, true);
+  </script>
 </head>
 <body><div id="app"></div><script type="module" src="/src/main.tsx"></script></body>
 </html>

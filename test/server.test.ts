@@ -5,7 +5,7 @@ import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join as path } from 'node:path';
 import { WebSocket as Raw } from 'ws';
-import { startServer } from '../server/server.ts';
+import { daily, startServer } from '../server/server.ts';
 import { connect, type Client } from '../shared/client.ts';
 import { DEFAULTS, type ClientMsg, type ServerMsg, type State } from '../shared/types.ts';
 
@@ -14,17 +14,18 @@ mkdirSync(path(dir, 'web/assets'), { recursive: true });
 writeFileSync(path(dir, 'secret.txt'), 'secret');
 writeFileSync(path(dir, 'web/index.html'), '<title>ButtonMania</title>');
 writeFileSync(path(dir, 'web/assets/a.js'), 'let a');
+writeFileSync(path(dir, 'web/assets/big.js'), 'x'.repeat(50_000));
 const server = await startServer({ port: 0, webDir: path(dir, 'web'), hostGoneMs: 400 });
 const url = `ws://127.0.0.1:${server.port}/ws`;
 const clients: Client[] = [];
 after(async () => { clients.forEach(c => c.close()); await server.close(); });
 
 /** A device that remembers everything it was sent and can wait for something. */
-function device(first: Parameters<typeof connect>[0]['first']) {
+function device(first: Parameters<typeof connect>[0]['first'], to = url) {
   const log: ServerMsg[] = [], waiting = new Set<() => void>();
   let socket: WebSocket;
   class Tracked extends WebSocket { constructor(to: string) { super(to); socket = this; } }
-  const client = connect({ url, first, Socket: Tracked, onMessage: m => { log.push(m); waiting.forEach(f => f()); } });
+  const client = connect({ url: to, first, Socket: Tracked, onMessage: m => { log.push(m); waiting.forEach(f => f()); } });
   clients.push(client);
   const until = <T extends ServerMsg = State>(want: (m: ServerMsg) => boolean, ms = 3000) => new Promise<T>((resolve, reject) => {
     const from = Math.max(0, log.length - 1);
@@ -177,6 +178,33 @@ test('behind a proxy one person guessing names does not block the others', async
     assert.equal(await guess('10.0.0.1'), 'wait');
     assert.equal(await guess('10.0.0.2'), 'not-found');
   } finally { await hosted.close(); }
+});
+test('the daily data limit starts again the next day', () => {
+  const day = 86_400_000, d = daily(100);
+  d.add(99, day); assert.equal(d.full(day), false);
+  d.add(1, day + 5); assert.equal(d.full(day + 5), true);
+  assert.equal(d.full(2 * day), false);
+  d.add(1, 2 * day); assert.equal(d.full(2 * day), false);
+});
+test('over the daily data limit nobody new gets in, but a running game goes on', async () => {
+  const small = await startServer({ port: 0, webDir: path(dir, 'web'), dailyBytes: 50_000 }), to = `ws://127.0.0.1:${small.port}/ws`;
+  const get = async (p: string) => (await fetch(`http://127.0.0.1:${small.port}${p}`)).status;
+  const create = { t: 'create', name: 'x', password: '', lang: 'en', look: { palette: 'Neon', unique: false }, settings: DEFAULTS } as const;
+  const resting = (first: Parameters<typeof device>[0]) => device(first, to).until(m => m.t === 'bye' && m.reason === 'resting');
+  try {
+    const host = device(create, to), { session: { slug } } = await host.phase('lobby');
+    const ana = device({ t: 'hello', slug }, to); await ana.until(m => m.t === 'visitor');
+    ana.client.send({ t: 'join', name: 'Ana', color: 1 }); await ana.phase('lobby');
+    assert.deepEqual([await get('/assets/big.js'), await get('/assets/big.js')], [200, 503]);
+    assert.equal(await get('/'), 200, 'the small first page still opens, so a player who refreshes gets back in');
+    await Promise.all([resting({ t: 'hello', slug }), resting(create)]);
+    const back = host.until(m => m.t === 'state' && m.players.some(p => p.name === 'Ana' && !p.online));
+    ana.drop(); await back;
+    await host.until(m => m.t === 'state' && m.players.some(p => p.name === 'Ana' && p.online));
+    host.client.send({ t: 'start' }); await host.phase('ready');
+    host.client.send({ t: 'open' }); await ana.phase('open');
+    ana.client.buzz(); await host.phase('answering');
+  } finally { await small.close(); }
 });
 test('guessing names is slowed down', async () => { // last: it blocks this address
   let reason = '';

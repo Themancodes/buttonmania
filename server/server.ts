@@ -25,15 +25,25 @@ function limiter(max: number) {
   };
 }
 
-export async function startServer({ port, publicUrl, webDir, addressHeader, hostGoneMs = 10 * MINUTE }: {
-  port: number; publicUrl?: string; webDir?: string; addressHeader?: string; hostGoneMs?: number;
+/** Counts the data sent each day (UTC), because hosts charge for it and may have no spending limit. A restart starts again. */
+export function daily(max: number) {
+  let day = 0, used = 0;
+  const today = (now: number) => { const d = Math.floor(now / 86_400_000); if (d !== day) { day = d; used = 0; } };
+  return {
+    add(bytes: number, now = Date.now()) { today(now); if (used < max && used + bytes >= max) console.warn('daily data limit reached, no new visitors until tomorrow'); used += bytes; },
+    full(now = Date.now()) { today(now); return used >= max; },
+  };
+}
+
+export async function startServer({ port, publicUrl, webDir, addressHeader, dailyBytes = Infinity, hostGoneMs = 10 * MINUTE }: {
+  port: number; publicUrl?: string; webDir?: string; addressHeader?: string; dailyBytes?: number; hostGoneMs?: number;
 }) {
   const rooms = new Map<string, Room>(), conns = new Set<Conn>();
-  const misses = limiter(30), creations = limiter(30);
-  const http = createServer((req, res) => { serve(req, res, webDir).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); }); });
+  const misses = limiter(30), creations = limiter(30), data = daily(dailyBytes);
+  const http = createServer((req, res) => { serve(req, res, data, webDir).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); }); });
   const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: 4096 });
 
-  const send = (ws: WebSocket, m: ServerMsg) => { if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(m)); };
+  const send = (ws: WebSocket, m: ServerMsg) => { if (ws.readyState !== ws.OPEN) return; const text = JSON.stringify(m); data.add(Buffer.byteLength(text)); ws.send(text); };
   const bye = (ws: WebSocket, reason: Bye) => { send(ws, { t: 'bye', reason }); ws.close(); };
 
   /** Shows everyone the current moment, and wakes up when the next timer is due. */
@@ -76,6 +86,7 @@ export async function startServer({ port, publicUrl, webDir, addressHeader, host
     if (m.t === 'ping') { send(ws, { t: 'pong' }); return null; }
     if (m.t === 'create') {
       if (room) return 'not-allowed';
+      if (data.full()) { bye(ws, 'resting'); return null; }
       if (creations.full(conn.address) || rooms.size >= MAX_SESSIONS) return 'busy';
       creations.count(conn.address);
       const name = makeName(m.lang, key => rooms.has(key));
@@ -91,8 +102,9 @@ export async function startServer({ port, publicUrl, webDir, addressHeader, host
     }
     if (m.t === 'hello') {
       if (room) return 'not-allowed';
-      const found = rooms.get(nameKey(m.slug));
-      if (misses.full(conn.address) && !(m.token && found?.session.isMember(m.token))) { bye(ws, 'wait'); return null; }
+      const found = rooms.get(nameKey(m.slug)), member = !!m.token && !!found?.session.isMember(m.token);
+      if (!member && data.full()) { bye(ws, 'resting'); return null; }
+      if (!member && misses.full(conn.address)) { bye(ws, 'wait'); return null; }
       if (!found) { misses.count(conn.address); bye(ws, 'not-found'); return null; }
       const entry = await found.session.enter(m, conn.address, Date.now());
       if (ws.readyState !== ws.OPEN || conn.room) return null;
@@ -171,13 +183,14 @@ const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg',
 };
-async function serve(req: IncomingMessage, res: ServerResponse, webDir?: string) {
+async function serve(req: IncomingMessage, res: ServerResponse, data: ReturnType<typeof daily>, webDir?: string) {
   const fail = (code: number) => { res.writeHead(code, { 'content-type': 'text/plain' }); res.end(String(code)); };
   if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405);
   let path: string;
   try { path = decodeURIComponent(req.url!.split('?')[0]); } catch { return fail(400); }
   if (path === '/health') { res.end('ok'); return; }
   if (!webDir || path.includes('\0')) return fail(404);
+  if (path.startsWith('/assets/') && data.full()) return fail(503); // players already in have these saved, and the first page is tiny
   const root = resolve(webDir), file = extname(path) ? resolve(join(root, path)) : join(root, 'index.html'); // session links open the app
   if (!file.startsWith(root + sep)) return fail(404);
   const info = await stat(file).catch(() => null);
@@ -187,5 +200,6 @@ async function serve(req: IncomingMessage, res: ServerResponse, webDir?: string)
     'cache-control': path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
   });
   if (req.method === 'HEAD') { res.end(); return; }
+  data.add(info.size);
   createReadStream(file).on('error', () => res.destroy()).pipe(res);
 }

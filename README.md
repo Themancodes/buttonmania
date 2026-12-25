@@ -32,7 +32,7 @@ Run only one container per address: games live in its memory, and two would not 
 | `npm run check` | Types |
 | `npm run load` | 16 players per session against a real server, measures tap to last screen. Add `-- --bad` for slow, dropping connections |
 
-`server/` decides everything, `web/` only shows it, `shared/` is used by both. Settings for a real server: `PORT`, `PUBLIC_URL` (the address in links and QR codes), `ADDRESS_HEADER` (the header where the host puts each visitor's address, in lowercase. Only one that visitors cannot fake).
+`server/` decides everything, `web/` only shows it, `shared/` is used by both. Settings for a real server: `PORT`, `PUBLIC_URL` (the address in links and QR codes), `ADDRESS_HEADER` (the header where the host puts each visitor's address, in lowercase. Only one that visitors cannot fake), `DAILY_GB` (after sending this much in a day, nobody new gets in).
 
 The approved design is in `docs/superpowers/specs/`.
 

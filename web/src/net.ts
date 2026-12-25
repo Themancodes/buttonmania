@@ -43,7 +43,7 @@ function receive(m: ServerMsg) {
       if (before && m.you === m.host) for (const p of m.players) if (!before.players.some(o => o.id === p.id)) note(t('joined', { name: p.name }));
     }
   } else if (m.t === 'password') { setToken(live.get().slug!, m.token); set({ view: m, waitUntil: performance.now() + m.waitMs }); }
-  else if (m.t === 'bye') { const { slug } = live.get(); if (slug && m.reason !== 'replaced' && m.reason !== 'wait') setToken(slug, null); set({ bye: m.reason }); }
+  else if (m.t === 'bye') { const { slug } = live.get(); if (slug && !['replaced', 'wait', 'resting'].includes(m.reason)) setToken(slug, null); set({ bye: m.reason }); }
   else if (m.t === 'error') {
     if (m.for === 'buzz' || m.for === 'judge' || m.code === 'not-now') return; // too late or tapped twice, the screen already shows it
     if (m.code === 'need-referee') set({ needReferee: true });

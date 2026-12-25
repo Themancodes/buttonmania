@@ -76,5 +76,5 @@ export type ServerMsg =
   | { t: 'welcome'; slug: string; token: string }
   | { t: 'password'; token: string; wrong: boolean; waitMs: number }
   | { t: 'error'; code: ErrorCode; for?: string }
-  | { t: 'bye'; reason: 'removed' | 'left' | 'replaced' | 'ended' | 'not-found' | 'wait' }
+  | { t: 'bye'; reason: 'removed' | 'left' | 'replaced' | 'ended' | 'not-found' | 'wait' | 'resting' }
   | { t: 'pong' };
