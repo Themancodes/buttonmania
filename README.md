@@ -11,6 +11,17 @@ npm start
 
 It prints an address such as `http://192.168.1.20:3000`. Open it on any phone on the same Wi-Fi. Sessions live in memory: stopping the server ends them.
 
+## Run it with Docker
+
+Nothing else to install. Replace the address with the one phones should open:
+
+```bash
+docker build -t buttonmania .
+docker run --rm -p 3000:3000 -e PUBLIC_URL=http://192.168.1.20:3000 buttonmania
+```
+
+Run only one container per address: games live in its memory, and two would not share them.
+
 ## Work on it
 
 | Command | What it does |
@@ -22,3 +33,5 @@ It prints an address such as `http://192.168.1.20:3000`. Open it on any phone on
 `server/` decides everything, `web/` only shows it, `shared/` is used by both. Settings for a real server: `PORT`, `PUBLIC_URL` (the address in links and QR codes), `ADDRESS_HEADER` (the header where the host puts each visitor's address, in lowercase. Only one that visitors cannot fake).
 
 The approved design is in `docs/superpowers/specs/`.
+
+Fonts: [Doto](https://fonts.google.com/specimen/Doto) and [Geist](https://vercel.com/font), both under the SIL Open Font License.
