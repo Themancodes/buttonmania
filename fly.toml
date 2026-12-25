@@ -1,5 +1,5 @@
 app = "buttonmania"
-primary_region = "dfw"
+primary_region = "sjc"
 
 [env]
 PORT = "3000"
