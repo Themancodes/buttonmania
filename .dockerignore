@@ -1,0 +1,8 @@
+node_modules
+web/dist
+.git
+.claude
+.superpowers
+docs
+test
+.env*

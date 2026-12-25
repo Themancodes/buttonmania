@@ -163,6 +163,21 @@ test('two creates at once on one connection leave only one session', async () =>
   assert.equal(server.sessions(), before + 1);
   raw.terminate();
 });
+test('behind a proxy one person guessing names does not block the others', async () => {
+  const hosted = await startServer({ port: 0, addressHeader: 'fly-client-ip' });
+  const guess = (from: string) => new Promise<string>((done, fail) => {
+    // the last forwarded address is the host's own and the same for everyone
+    const raw = new Raw(`ws://127.0.0.1:${hosted.port}/ws`, { headers: { 'fly-client-ip': from, 'x-forwarded-for': `${from}, 66.241.1.1` } });
+    raw.on('error', fail);
+    raw.on('open', () => raw.send('{"t":"hello","slug":"no-such"}'));
+    raw.on('message', m => { raw.terminate(); done(JSON.parse(String(m)).reason); });
+  });
+  try {
+    for (let i = 0; i < 30; i++) assert.equal(await guess('10.0.0.1'), 'not-found');
+    assert.equal(await guess('10.0.0.1'), 'wait');
+    assert.equal(await guess('10.0.0.2'), 'not-found');
+  } finally { await hosted.close(); }
+});
 test('guessing names is slowed down', async () => { // last: it blocks this address
   let reason = '';
   for (let i = 0; i < 40 && reason !== 'wait'; i++)

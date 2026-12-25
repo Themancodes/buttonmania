@@ -25,8 +25,8 @@ function limiter(max: number) {
   };
 }
 
-export async function startServer({ port, publicUrl, webDir, trustProxy = false, hostGoneMs = 10 * MINUTE }: {
-  port: number; publicUrl?: string; webDir?: string; trustProxy?: boolean; hostGoneMs?: number;
+export async function startServer({ port, publicUrl, webDir, addressHeader, hostGoneMs = 10 * MINUTE }: {
+  port: number; publicUrl?: string; webDir?: string; addressHeader?: string; hostGoneMs?: number;
 }) {
   const rooms = new Map<string, Room>(), conns = new Set<Conn>();
   const misses = limiter(30), creations = limiter(30);
@@ -131,7 +131,7 @@ export async function startServer({ port, publicUrl, webDir, trustProxy = false,
   }
 
   wss.on('connection', (ws, req) => {
-    const forwarded = trustProxy && String(req.headers['x-forwarded-for'] ?? '').split(',').at(-1)!.trim();
+    const forwarded = addressHeader && req.headers[addressHeader]?.toString();
     const conn: Conn = { ws, address: forwarded || req.socket.remoteAddress || '', room: null, token: '', heard: Date.now(), budget: 100, filled: Date.now() };
     conns.add(conn);
     ws.on('error', () => {}); // a close always follows
